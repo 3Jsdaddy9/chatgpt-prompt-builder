@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>연봉협상 시뮬레이터 — 세후 실수령액 3개 동시 비교</title>
+  <meta name="description" content="현재·제안·목표 연봉 3개를 동시에 입력하면 2026년 기준 4대보험·세금 공제 후 월 실수령액을 즉시 비교해드립니다." />
+  <meta property="og:title" content="연봉협상 시뮬레이터" />
+  <meta property="og:description" content="연봉 3개 동시 비교 — 세후 실수령액·공제 상세·차액 한눈에" />
+  <meta property="og:image" content="https://salary-sim.kr/og-image.png" />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <!-- ADSENSE_HEAD -->
+</head>
+<body>
+  <!-- Header -->
+  <header class="site-header">
+    <div class="header-inner">
+      <div class="logo">
+        <span class="logo-icon">💼</span>
+        <span class="logo-text">연봉협상 시뮬레이터</span>
+      </div>
+      <p class="header-sub">2026년 4대보험 기준 · 세후 실수령액 3개 동시 비교</p>
+    </div>
+  </header>
+
+  <!-- Main -->
+  <main class="main">
+    <!-- Dependents selector -->
+    <div class="options-bar">
+      <label class="option-label">부양가족 수
+        <select id="dependents" class="option-select">
+          <option value="0">0명 (본인만)</option>
+          <option value="1">1명</option>
+          <option value="2">2명</option>
+          <option value="3">3명</option>
+          <option value="4">4명</option>
+          <option value="5">5명</option>
+        </select>
+      </label>
+    </div>
+
+    <!-- 3-column comparison -->
+    <div class="compare-grid" id="compareGrid">
+
+      <!-- Current Salary Column -->
+      <div class="col col-current">
+        <div class="col-header">
+          <span class="col-badge badge-current">현재 연봉</span>
+        </div>
+        <div class="col-input-wrap">
+          <input type="number" id="sal-current" class="sal-input" placeholder="5000" min="0" max="100000" step="100" />
+          <span class="sal-unit">만원</span>
+        </div>
+        <div class="col-result" id="result-current">
+          <div class="result-skeleton">
+            <div class="sk-line sk-lg"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-xl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Offered Salary Column -->
+      <div class="col col-offered">
+        <div class="col-header">
+          <span class="col-badge badge-offered">제안 연봉</span>
+        </div>
+        <div class="col-input-wrap">
+          <input type="number" id="sal-offered" class="sal-input" placeholder="5500" min="0" max="100000" step="100" />
+          <span class="sal-unit">만원</span>
+        </div>
+        <div class="col-result" id="result-offered">
+          <div class="result-skeleton">
+            <div class="sk-line sk-lg"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-xl"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Target Salary Column -->
+      <div class="col col-target">
+        <div class="col-header">
+          <span class="col-badge badge-target">목표 연봉</span>
+        </div>
+        <div class="col-input-wrap">
+          <input type="number" id="sal-target" class="sal-input" placeholder="6000" min="0" max="100000" step="100" />
+          <span class="sal-unit">만원</span>
+        </div>
+        <div class="col-result" id="result-target">
+          <div class="result-skeleton">
+            <div class="sk-line sk-lg"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-sm"></div>
+            <div class="sk-line sk-xl"></div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /.compare-grid -->
+
+    <!-- Action Buttons -->
+    <div class="action-bar">
+      <button class="btn btn-primary" id="btnCard" disabled>
+        <span>📸</span> 결과 카드 저장
+      </button>
+      <button class="btn btn-secondary" id="btnShare" disabled>
+        <span>🔗</span> 링크 복사
+      </button>
+    </div>
+
+    <!-- Toast -->
+    <div class="toast" id="toast"></div>
+
+    <!-- AdSense Slot 1 (비교 테이블 하단) -->
+    <!-- ADSENSE_SLOT_1 -->
+
+    <!-- Share Card Preview (hidden, used by html2canvas) -->
+    <div id="shareCard" class="share-card" aria-hidden="true">
+      <div class="sc-header">
+        <span class="sc-logo">💼 연봉협상 시뮬레이터</span>
+        <span class="sc-url">salary-sim.kr</span>
+      </div>
+      <div class="sc-cols" id="scCols"></div>
+      <div class="sc-footer">2026년 4대보험 기준 · salary-sim.kr</div>
+    </div>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <p>※ 본 계산기는 2026년 4대보험 요율 기준 참고용이며, 실제 공제액과 차이가 있을 수 있습니다.</p>
+    <p>국민연금 4.5% · 건강보험 3.545% · 장기요양 건강보험료×12.95% · 고용보험 0.9%</p>
+  </footer>
+
+  <!-- AdSense Slot 2 (페이지 하단) -->
+  <!-- ADSENSE_SLOT_2 -->
+
+  <script src="app.js"></script>
+  <script src="card.js"></script>
+</body>
+</html>
