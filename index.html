@@ -1,158 +1,224 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>연봉협상 시뮬레이터 — 세후 실수령액 3개 동시 비교</title>
-  <meta name="description" content="현재·제안·목표 연봉 3개를 동시에 입력하면 2026년 기준 4대보험·세금 공제 후 월 실수령액을 즉시 비교해드립니다." />
-  <meta property="og:title" content="연봉협상 시뮬레이터" />
-  <meta property="og:description" content="연봉 3개 동시 비교 — 세후 실수령액·공제 상세·차액 한눈에" />
-  <meta property="og:image" content="https://salary-sim.kr/og-image.png" />
-  <meta property="og:type" content="website" />
-  <meta name="twitter:card" content="summary_large_image" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css" />
-  <!-- ADSENSE_HEAD -->
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ChatGPT 프롬프트 빌더 | 한국어로 AI 100% 활용하기</title>
+  <meta name="description" content="한국어로 상황만 입력하면 최적의 ChatGPT 프롬프트를 자동 생성. Role/Context/Task/Format 구조화로 AI 답변 품질 10배 향상.">
+  <meta property="og:title" content="ChatGPT 프롬프트 빌더 — 한국어 AI 도구">
+  <meta property="og:description" content="한국어로 입력하면 최적 ChatGPT 프롬프트 자동 생성">
+  <meta property="og:type" content="website">
+  <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <!-- Header -->
+  <div class="bg-orbs">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
   <header class="site-header">
-    <div class="header-inner">
-      <div class="logo">
-        <span class="logo-icon">💼</span>
-        <span class="logo-text">연봉협상 시뮬레이터</span>
-      </div>
-      <p class="header-sub">2026년 4대보험 기준 · 세후 실수령액 3개 동시 비교</p>
+    <div class="logo">
+      <span class="logo-icon">⚡</span>
+      <span class="logo-text">PromptCraft<span class="logo-accent">KR</span></span>
     </div>
+    <nav class="header-nav">
+      <span class="badge-free">무료 도구</span>
+    </nav>
   </header>
 
-  <!-- Main -->
-  <main class="main">
-    <!-- Dependents selector -->
-    <div class="options-bar">
-      <label class="option-label">부양가족 수
-        <select id="dependents" class="option-select">
-          <option value="0">0명 (본인만)</option>
-          <option value="1">1명</option>
-          <option value="2">2명</option>
-          <option value="3">3명</option>
-          <option value="4">4명</option>
-          <option value="5">5명</option>
-        </select>
-      </label>
-    </div>
+  <main>
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-label">CONNECT AI LAB × PromptCraft</div>
+      <h1 class="hero-title">
+        ChatGPT에서<br>
+        <span class="gradient-text">10배 좋은 답변</span><br>
+        받는 방법
+      </h1>
+      <p class="hero-desc">
+        한국어로 상황만 입력하면<br>
+        Role · Context · Task · Format 구조로 프롬프트를 자동 생성합니다
+      </p>
+      <div class="hero-stats">
+        <div class="stat"><span class="stat-num">20+</span><span class="stat-label">템플릿</span></div>
+        <div class="stat-div"></div>
+        <div class="stat"><span class="stat-num">4단계</span><span class="stat-label">구조화</span></div>
+        <div class="stat-div"></div>
+        <div class="stat"><span class="stat-num">무료</span><span class="stat-label">영원히</span></div>
+      </div>
+    </section>
 
-    <!-- 3-column comparison -->
-    <div class="compare-grid" id="compareGrid">
+    <!-- Template Picker -->
+    <section class="section template-section">
+      <h2 class="section-title">📋 사용 사례 선택</h2>
+      <p class="section-desc">자주 쓰는 상황을 고르면 기본값이 자동으로 채워집니다</p>
+      <div class="template-grid" id="templateGrid"></div>
+    </section>
 
-      <!-- Current Salary Column -->
-      <div class="col col-current">
-        <div class="col-header">
-          <span class="col-badge badge-current">현재 연봉</span>
-        </div>
-        <div class="col-input-wrap">
-          <input type="number" id="sal-current" class="sal-input" placeholder="5000" min="0" max="100000" step="100" />
-          <span class="sal-unit">만원</span>
-        </div>
-        <div class="col-result" id="result-current">
-          <div class="result-skeleton">
-            <div class="sk-line sk-lg"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-xl"></div>
+    <!-- Builder -->
+    <section class="section builder-section">
+      <h2 class="section-title">🛠️ 프롬프트 구성</h2>
+
+      <div class="builder-grid">
+        <!-- Role -->
+        <div class="field-card" data-field="role">
+          <div class="field-header">
+            <span class="field-icon">🎭</span>
+            <div>
+              <div class="field-name">역할 (Role)</div>
+              <div class="field-hint">AI에게 어떤 전문가처럼 행동하라고 할 건가요?</div>
+            </div>
           </div>
+          <input type="text" id="roleInput" class="field-input" placeholder="예: 10년 경력의 한국어 교사, 시니어 마케터, 스타트업 CEO">
+          <div class="field-examples" id="roleExamples"></div>
+        </div>
+
+        <!-- Context -->
+        <div class="field-card" data-field="context">
+          <div class="field-header">
+            <span class="field-icon">📌</span>
+            <div>
+              <div class="field-name">상황/배경 (Context)</div>
+              <div class="field-hint">AI가 알아야 할 배경 정보는 무엇인가요?</div>
+            </div>
+          </div>
+          <textarea id="contextInput" class="field-input field-textarea" placeholder="예: 나는 중학교 2학년 학생을 가르치는 영어 선생님이야. 내일 첫 수업이 있어."></textarea>
+        </div>
+
+        <!-- Task -->
+        <div class="field-card" data-field="task">
+          <div class="field-header">
+            <span class="field-icon">✅</span>
+            <div>
+              <div class="field-name">요청 사항 (Task)</div>
+              <div class="field-hint">AI에게 정확히 무엇을 해달라고 할 건가요?</div>
+            </div>
+          </div>
+          <textarea id="taskInput" class="field-input field-textarea" placeholder="예: 아이스브레이킹 활동 5가지를 제안해줘. 각 활동은 10분 이내에 진행 가능해야 해."></textarea>
+        </div>
+
+        <!-- Format -->
+        <div class="field-card" data-field="format">
+          <div class="field-header">
+            <span class="field-icon">📐</span>
+            <div>
+              <div class="field-name">출력 형식 (Format)</div>
+              <div class="field-hint">어떤 형태로 답변을 받고 싶나요?</div>
+            </div>
+          </div>
+          <div class="format-chips" id="formatChips"></div>
+          <input type="text" id="formatInput" class="field-input" placeholder="또는 직접 입력: 예) 표 형식, 3개 이내, 500자 이하">
         </div>
       </div>
 
-      <!-- Offered Salary Column -->
-      <div class="col col-offered">
-        <div class="col-header">
-          <span class="col-badge badge-offered">제안 연봉</span>
-        </div>
-        <div class="col-input-wrap">
-          <input type="number" id="sal-offered" class="sal-input" placeholder="5500" min="0" max="100000" step="100" />
-          <span class="sal-unit">만원</span>
-        </div>
-        <div class="col-result" id="result-offered">
-          <div class="result-skeleton">
-            <div class="sk-line sk-lg"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-xl"></div>
-          </div>
-        </div>
+      <!-- Options -->
+      <div class="options-row">
+        <label class="option-toggle">
+          <input type="checkbox" id="addExampleToggle">
+          <span class="toggle-track"></span>
+          <span>예시 요청 추가</span>
+        </label>
+        <label class="option-toggle">
+          <input type="checkbox" id="addConstraintToggle">
+          <span class="toggle-track"></span>
+          <span>제약 조건 추가</span>
+        </label>
+        <label class="option-toggle">
+          <input type="checkbox" id="koreanOnlyToggle" checked>
+          <span class="toggle-track"></span>
+          <span>한국어로 답변 강제</span>
+        </label>
       </div>
 
-      <!-- Target Salary Column -->
-      <div class="col col-target">
-        <div class="col-header">
-          <span class="col-badge badge-target">목표 연봉</span>
-        </div>
-        <div class="col-input-wrap">
-          <input type="number" id="sal-target" class="sal-input" placeholder="6000" min="0" max="100000" step="100" />
-          <span class="sal-unit">만원</span>
-        </div>
-        <div class="col-result" id="result-target">
-          <div class="result-skeleton">
-            <div class="sk-line sk-lg"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-sm"></div>
-            <div class="sk-line sk-xl"></div>
-          </div>
-        </div>
-      </div>
-
-    </div><!-- /.compare-grid -->
-
-    <!-- Action Buttons -->
-    <div class="action-bar">
-      <button class="btn btn-primary" id="btnCard" disabled>
-        <span>📸</span> 결과 카드 저장
+      <button class="btn-generate" id="generateBtn" onclick="generatePrompt()">
+        <span class="btn-icon">⚡</span>
+        프롬프트 생성하기
       </button>
-      <button class="btn btn-secondary" id="btnShare" disabled>
-        <span>🔗</span> 링크 복사
-      </button>
-    </div>
+    </section>
 
-    <!-- Toast -->
-    <div class="toast" id="toast"></div>
-
-    <!-- AdSense Slot 1 (비교 테이블 하단) -->
-    <!-- ADSENSE_SLOT_1 -->
-
-    <!-- Share Card Preview (hidden, used by html2canvas) -->
-    <div id="shareCard" class="share-card" aria-hidden="true">
-      <div class="sc-header">
-        <span class="sc-logo">💼 연봉협상 시뮬레이터</span>
-        <span class="sc-url">salary-sim.kr</span>
+    <!-- Output -->
+    <section class="section output-section" id="outputSection" style="display:none">
+      <div class="output-header">
+        <h2 class="section-title">✨ 생성된 프롬프트</h2>
+        <div class="output-actions">
+          <button class="btn-action" onclick="copyPrompt()">
+            <span id="copyIcon">📋</span> 복사
+          </button>
+          <button class="btn-action" onclick="shareCard()">
+            <span>🔗</span> 공유
+          </button>
+          <button class="btn-action btn-reset" onclick="resetAll()">
+            <span>🔄</span> 초기화
+          </button>
+        </div>
       </div>
-      <div class="sc-cols" id="scCols"></div>
-      <div class="sc-footer">2026년 4대보험 기준 · salary-sim.kr</div>
-    </div>
 
+      <div class="output-box" id="outputBox"></div>
+
+      <div class="output-tip">
+        <div class="tip-icon">💡</div>
+        <div>
+          <strong>사용 방법:</strong> 위 프롬프트를 복사 → ChatGPT/Claude/Gemini에 붙여넣기
+          → 훨씬 정확한 답변을 받을 수 있습니다
+        </div>
+      </div>
+
+      <!-- Score -->
+      <div class="prompt-score" id="promptScore"></div>
+    </section>
+
+    <!-- How it works -->
+    <section class="section how-section">
+      <h2 class="section-title">🧩 왜 이 구조가 효과적인가요?</h2>
+      <div class="how-grid">
+        <div class="how-card">
+          <div class="how-num">01</div>
+          <div class="how-icon">🎭</div>
+          <h3>역할 (Role)</h3>
+          <p>AI에게 특정 전문가의 관점을 부여하면 더 전문적이고 맥락에 맞는 답변을 생성합니다</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">02</div>
+          <div class="how-icon">📌</div>
+          <h3>상황 (Context)</h3>
+          <p>배경 정보를 충분히 제공할수록 AI가 상황을 정확히 이해하고 맞춤 답변을 제공합니다</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">03</div>
+          <div class="how-icon">✅</div>
+          <h3>요청 (Task)</h3>
+          <p>구체적이고 명확한 요청일수록 원하는 결과를 정확히 얻을 수 있습니다</p>
+        </div>
+        <div class="how-card">
+          <div class="how-num">04</div>
+          <div class="how-icon">📐</div>
+          <h3>형식 (Format)</h3>
+          <p>출력 형태를 지정하면 바로 사용 가능한 형식으로 답변을 받을 수 있습니다</p>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <!-- Footer -->
   <footer class="site-footer">
-    <p>※ 본 계산기는 2026년 4대보험 요율 기준 참고용이며, 실제 공제액과 차이가 있을 수 있습니다.</p>
-    <p>국민연금 4.5% · 건강보험 3.545% · 장기요양 건강보험료×12.95% · 고용보험 0.9%</p>
+    <div class="footer-content">
+      <div class="footer-logo">⚡ PromptCraftKR</div>
+      <div class="footer-text">CONNECT AI LAB 파트너 도구 · 무료 · 백엔드 없음 · 데이터 수집 없음</div>
+    </div>
   </footer>
 
-  <!-- AdSense Slot 2 (페이지 하단) -->
-  <!-- ADSENSE_SLOT_2 -->
+  <!-- Share Modal -->
+  <div class="modal-overlay" id="shareModal" style="display:none" onclick="closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-title">🔗 내 프롬프트 공유하기</div>
+      <div class="share-card-preview" id="shareCardPreview"></div>
+      <div class="modal-actions">
+        <button class="btn-action" onclick="downloadCard()">📥 이미지 저장</button>
+        <button class="btn-action" onclick="closeModal()">닫기</button>
+      </div>
+    </div>
+  </div>
 
   <script src="app.js"></script>
-  <script src="card.js"></script>
 </body>
 </html>

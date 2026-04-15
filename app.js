@@ -1,473 +1,252 @@
-/* ============================================================
-   연봉협상 시뮬레이터 — app.js
-   2026년 4대보험 + 소득세 계산 + UI 업데이트 + URL 공유
-   ============================================================ */
+// ===== DATA =====
+const TEMPLATES = [
+  { id: 'email',      icon: '📧', name: '이메일 작성',    role: '비즈니스 커뮤니케이션 전문가',  task: '전문적이고 정중한 이메일을 작성해줘',  format: '제목 + 본문 형식, 200자 이내' },
+  { id: 'translate',  icon: '🌍', name: '번역/교정',       role: '10년 경력 한영 전문 번역가',       task: '아래 텍스트를 자연스럽게 번역/교정해줘', format: '원문과 번역문 대조 형식' },
+  { id: 'summary',    icon: '📝', name: '요약/정리',       role: '정보 큐레이션 전문가',              task: '핵심 내용만 간결하게 요약해줘',         format: '• 불릿 포인트 5개 이내' },
+  { id: 'code',       icon: '💻', name: '코딩 도움',       role: '시니어 소프트웨어 엔지니어',        task: '아래 요구사항에 맞는 코드를 작성해줘',  format: '코드 블록 + 주석 포함 + 설명' },
+  { id: 'marketing',  icon: '📣', name: '마케팅 카피',     role: '10년 경력 카피라이터',              task: '매력적인 마케팅 문구를 만들어줘',        format: '3가지 버전 제시 (짧게/보통/길게)' },
+  { id: 'plan',       icon: '📋', name: '기획서/보고서',   role: '전략 컨설턴트',                     task: '체계적인 기획안/보고서를 작성해줘',      format: '목차 포함, 섹션별 구분' },
+  { id: 'lesson',     icon: '📚', name: '수업/강의 자료',  role: '15년 경력 교육 전문가',             task: '효과적인 수업 자료/활동을 만들어줘',     format: '단계별 설명 + 예시 포함' },
+  { id: 'sns',        icon: '📱', name: 'SNS 콘텐츠',      role: '소셜미디어 전략가',                 task: '바이럴될 SNS 게시물을 작성해줘',         format: '해시태그 포함, 이모지 활용' },
+  { id: 'idea',       icon: '💡', name: '아이디어 발산',   role: '크리에이티브 디렉터',               task: '창의적인 아이디어를 최대한 많이 제안해줘', format: '번호 목록, 각 아이디어 1-2줄' },
+  { id: 'debug',      icon: '🔍', name: '오류 해결',       role: '전문 트러블슈터',                   task: '이 문제/오류의 원인을 분석하고 해결책을 제시해줘', format: '원인 분석 → 해결 방법 → 예방책 순서' },
+  { id: 'resume',     icon: '📄', name: '이력서/자소서',   role: '채용 전문가 (HR 헤드헌터)',          task: '인상적인 이력서/자기소개서 내용을 작성해줘', format: 'STAR 기법 활용, 구체적 수치 포함' },
+  { id: 'study',      icon: '🎓', name: '공부/학습',       role: '과외 선생님 (해당 분야 전문가)',     task: '이 개념을 쉽고 명확하게 설명해줘',      format: '개념 설명 → 예시 → 핵심 정리 순서' },
+  { id: 'meeting',    icon: '🤝', name: '회의록/정리',     role: '프로젝트 매니저',                   task: '회의 내용을 체계적으로 정리해줘',        format: '결정사항/액션아이템/담당자 분리' },
+  { id: 'analysis',   icon: '📊', name: '데이터 분석',     role: '데이터 분석가',                     task: '아래 데이터/정보를 분석하고 인사이트를 도출해줘', format: '주요 발견사항 + 시각화 제안 + 권고사항' },
+  { id: 'creative',   icon: '✍️', name: '창작/글쓰기',    role: '베스트셀러 작가',                   task: '매력적인 글/이야기를 써줘',             format: '분위기와 톤 일관성 유지, 생생한 묘사' },
+  { id: 'feedback',   icon: '💬', name: '피드백/평가',     role: '시니어 멘토',                       task: '아래 내용에 대해 건설적인 피드백을 해줘', format: '잘한 점 → 개선점 → 구체적 제안 순서' },
+  { id: 'travel',     icon: '✈️', name: '여행 계획',       role: '여행 전문가 (현지 가이드)',          task: '완벽한 여행 일정을 짜줘',               format: '날짜별 일정표 형식, 예산 포함' },
+  { id: 'recipe',     icon: '🍳', name: '요리/레시피',     role: '전문 셰프',                         task: '맛있는 레시피를 알려줘',                format: '재료 목록 → 단계별 조리법 → 팁' },
+  { id: 'health',     icon: '💪', name: '건강/운동',       role: '공인 트레이너 + 영양사',             task: '나에게 맞는 건강/운동 계획을 만들어줘',  format: '주간 일정표, 주의사항 포함' },
+  { id: 'investment', icon: '💰', name: '투자/재테크',     role: '파이낸셜 어드바이저',               task: '이 투자 상품/전략에 대해 분석해줘',      format: '장단점 비교, 리스크 분석, 개인 의견' }
+];
 
-'use strict';
+const ROLE_EXAMPLES = ['시니어 마케터', '영어 선생님', '법률 전문가', 'UX 디자이너', '스타트업 창업자', '재무 분석가'];
 
-// ── 2026년 근로소득 간이세액표 (부양가족 수별, 월 급여 구간)
-// 국세청 2026년 간이세액표 기준 근사값 (단위: 원)
-// 실제 적용 시에는 국세청 HTS 자료 참고
-const TAX_TABLE = buildTaxTable();
+const FORMAT_OPTIONS = [
+  '번호 목록', '불릿 포인트', '표 형식', '단계별 설명',
+  '500자 이내', '1000자 이내', '3가지 예시', '마크다운 형식'
+];
 
-function buildTaxTable() {
-  // 간이세액표: key = 부양가족 수(0~5), value = 월급여 구간별 세액 배열
-  // [월급여 상한(원), 세액(원)] 오름차순
-  // 출처: 2024~2026 공통 구간 (근사치)
-  return {
-    0: [
-      [1_060_000,       0],
-      [1_500_000,    1000],
-      [2_000_000,   15000],
-      [2_500_000,   24000],
-      [3_000_000,   38000],
-      [3_500_000,   52000],
-      [4_000_000,   74000],
-      [4_500_000,   98000],
-      [5_000_000,  125000],
-      [5_500_000,  154000],
-      [6_000_000,  186000],
-      [6_500_000,  221000],
-      [7_000_000,  258000],
-      [7_500_000,  296000],
-      [8_000_000,  336000],
-      [8_500_000,  378000],
-      [9_000_000,  422000],
-      [9_500_000,  468000],
-      [10_000_000, 517000],
-      [12_000_000, 727000],
-      [14_000_000, 982000],
-      [16_000_000,1260000],
-      [18_000_000,1541000],
-      [20_000_000,1845000],
-      [Infinity,   null],  // 계산식 적용
-    ],
-    1: [
-      [1_500_000,       0],
-      [2_000_000,    3000],
-      [2_500_000,   11000],
-      [3_000_000,   24000],
-      [3_500_000,   37000],
-      [4_000_000,   57000],
-      [4_500_000,   79000],
-      [5_000_000,  103000],
-      [5_500_000,  130000],
-      [6_000_000,  160000],
-      [6_500_000,  193000],
-      [7_000_000,  229000],
-      [7_500_000,  267000],
-      [8_000_000,  307000],
-      [8_500_000,  348000],
-      [9_000_000,  392000],
-      [9_500_000,  438000],
-      [10_000_000, 487000],
-      [12_000_000, 697000],
-      [14_000_000, 952000],
-      [16_000_000,1230000],
-      [18_000_000,1511000],
-      [20_000_000,1815000],
-      [Infinity,   null],
-    ],
-    2: [
-      [2_000_000,       0],
-      [2_500_000,    3000],
-      [3_000_000,   11000],
-      [3_500_000,   22000],
-      [4_000_000,   40000],
-      [4_500_000,   61000],
-      [5_000_000,   84000],
-      [5_500_000,  110000],
-      [6_000_000,  139000],
-      [6_500_000,  171000],
-      [7_000_000,  206000],
-      [7_500_000,  243000],
-      [8_000_000,  282000],
-      [8_500_000,  323000],
-      [9_000_000,  367000],
-      [9_500_000,  413000],
-      [10_000_000, 462000],
-      [12_000_000, 672000],
-      [14_000_000, 927000],
-      [16_000_000,1205000],
-      [18_000_000,1486000],
-      [20_000_000,1790000],
-      [Infinity,   null],
-    ],
-    3: [
-      [2_500_000,       0],
-      [3_000_000,    3000],
-      [3_500_000,   11000],
-      [4_000_000,   27000],
-      [4_500_000,   46000],
-      [5_000_000,   68000],
-      [5_500_000,   93000],
-      [6_000_000,  121000],
-      [6_500_000,  152000],
-      [7_000_000,  186000],
-      [7_500_000,  223000],
-      [8_000_000,  262000],
-      [8_500_000,  302000],
-      [9_000_000,  346000],
-      [9_500_000,  391000],
-      [10_000_000, 440000],
-      [12_000_000, 650000],
-      [14_000_000, 905000],
-      [16_000_000,1183000],
-      [18_000_000,1464000],
-      [20_000_000,1768000],
-      [Infinity,   null],
-    ],
-    4: [
-      [3_000_000,       0],
-      [3_500_000,    3000],
-      [4_000_000,   16000],
-      [4_500_000,   34000],
-      [5_000_000,   55000],
-      [5_500_000,   79000],
-      [6_000_000,  107000],
-      [6_500_000,  137000],
-      [7_000_000,  170000],
-      [7_500_000,  207000],
-      [8_000_000,  245000],
-      [8_500_000,  286000],
-      [9_000_000,  329000],
-      [9_500_000,  374000],
-      [10_000_000, 422000],
-      [12_000_000, 632000],
-      [14_000_000, 887000],
-      [16_000_000,1165000],
-      [18_000_000,1446000],
-      [20_000_000,1750000],
-      [Infinity,   null],
-    ],
-    5: [
-      [3_500_000,       0],
-      [4_000_000,    7000],
-      [4_500_000,   24000],
-      [5_000_000,   44000],
-      [5_500_000,   67000],
-      [6_000_000,   94000],
-      [6_500_000,  124000],
-      [7_000_000,  157000],
-      [7_500_000,  193000],
-      [8_000_000,  231000],
-      [8_500_000,  271000],
-      [9_000_000,  314000],
-      [9_500_000,  359000],
-      [10_000_000, 407000],
-      [12_000_000, 617000],
-      [14_000_000, 872000],
-      [16_000_000,1150000],
-      [18_000_000,1431000],
-      [20_000_000,1735000],
-      [Infinity,   null],
-    ],
-  };
+// ===== STATE =====
+let selectedFormat = '';
+let generatedPrompt = '';
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', () => {
+  renderTemplates();
+  renderRoleExamples();
+  renderFormatChips();
+});
+
+function renderTemplates() {
+  const grid = document.getElementById('templateGrid');
+  grid.innerHTML = TEMPLATES.map(t => `
+    <button class="template-btn" onclick="selectTemplate('${t.id}')" id="tmpl-${t.id}">
+      <span class="tmpl-icon">${t.icon}</span>
+      <span class="tmpl-name">${t.name}</span>
+    </button>
+  `).join('');
 }
 
-/**
- * 간이세액표 기반 소득세 조회 (월 급여, 부양가족 수)
- * 20,000,000원 초과분은 누진세 계산식 적용
- */
-function lookupIncomeTax(monthly, dependents) {
-  const dep = Math.min(Math.max(0, dependents), 5);
-  const table = TAX_TABLE[dep];
+function renderRoleExamples() {
+  const el = document.getElementById('roleExamples');
+  el.innerHTML = ROLE_EXAMPLES.map(r => `
+    <span class="example-chip" onclick="setRole('${r}')">${r}</span>
+  `).join('');
+}
 
-  for (const [ceiling, tax] of table) {
-    if (monthly <= ceiling) {
-      if (tax === null) break; // 고액: 계산식
-      return tax;
-    }
+function renderFormatChips() {
+  const el = document.getElementById('formatChips');
+  el.innerHTML = FORMAT_OPTIONS.map(f => `
+    <span class="format-chip" onclick="toggleFormat('${f}')" id="fmt-${encodeLabel(f)}">${f}</span>
+  `).join('');
+}
+
+function encodeLabel(str) {
+  return str.replace(/\s/g, '_').replace(/[^a-zA-Z0-9_가-힣]/g, '');
+}
+
+// ===== TEMPLATE SELECT =====
+function selectTemplate(id) {
+  const tmpl = TEMPLATES.find(t => t.id === id);
+  if (!tmpl) return;
+
+  // Clear active
+  document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById(`tmpl-${id}`).classList.add('active');
+
+  document.getElementById('roleInput').value = tmpl.role;
+  document.getElementById('contextInput').value = '';
+  document.getElementById('taskInput').value = tmpl.task;
+  document.getElementById('formatInput').value = tmpl.format;
+
+  // Clear format chips
+  selectedFormat = '';
+  document.querySelectorAll('.format-chip').forEach(c => c.classList.remove('selected'));
+
+  // Scroll to builder
+  document.querySelector('.builder-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function setRole(role) {
+  document.getElementById('roleInput').value = role;
+}
+
+function toggleFormat(label) {
+  const id = `fmt-${encodeLabel(label)}`;
+  const el = document.getElementById(id);
+  const formatInput = document.getElementById('formatInput');
+
+  if (selectedFormat === label) {
+    selectedFormat = '';
+    el.classList.remove('selected');
+    if (formatInput.value === label) formatInput.value = '';
+  } else {
+    document.querySelectorAll('.format-chip').forEach(c => c.classList.remove('selected'));
+    selectedFormat = label;
+    el.classList.add('selected');
+    formatInput.value = label;
   }
-  // 월 20,000,000 초과: 연봉 기준 누진 계산
-  return calcHighIncomeTax(monthly, dep);
 }
 
-/**
- * 고액 연봉 소득세 계산 (연 기준 누진세, 월 환산)
- */
-function calcHighIncomeTax(monthly, dependents) {
-  const annual = monthly * 12;
+// ===== GENERATE =====
+function generatePrompt() {
+  const role    = document.getElementById('roleInput').value.trim();
+  const context = document.getElementById('contextInput').value.trim();
+  const task    = document.getElementById('taskInput').value.trim();
+  const format  = document.getElementById('formatInput').value.trim();
+  const addExample    = document.getElementById('addExampleToggle').checked;
+  const addConstraint = document.getElementById('addConstraintToggle').checked;
+  const koreanOnly    = document.getElementById('koreanOnlyToggle').checked;
 
-  // 근로소득공제
-  let earnDeduction;
-  if (annual <= 5_000_000)       earnDeduction = annual * 0.7;
-  else if (annual <= 15_000_000) earnDeduction = 3_500_000 + (annual - 5_000_000) * 0.4;
-  else if (annual <= 45_000_000) earnDeduction = 7_500_000 + (annual - 15_000_000) * 0.15;
-  else if (annual <= 100_000_000)earnDeduction = 12_000_000 + (annual - 45_000_000) * 0.05;
-  else                           earnDeduction = 14_750_000;
-
-  const earnedIncome = annual - earnDeduction;
-
-  // 종합소득공제: 인적공제 (본인 + 부양가족)
-  const personalDeduction = 1_500_000 * (1 + dependents);
-  const taxBase = Math.max(0, earnedIncome - personalDeduction);
-
-  // 산출세액
-  let tax;
-  if      (taxBase <= 14_000_000)  tax = taxBase * 0.06;
-  else if (taxBase <= 50_000_000)  tax = 840_000  + (taxBase - 14_000_000) * 0.15;
-  else if (taxBase <= 88_000_000)  tax = 6_240_000 + (taxBase - 50_000_000) * 0.24;
-  else if (taxBase <= 150_000_000) tax = 15_360_000 + (taxBase - 88_000_000) * 0.35;
-  else if (taxBase <= 300_000_000) tax = 37_060_000 + (taxBase - 150_000_000) * 0.38;
-  else if (taxBase <= 500_000_000) tax = 94_060_000 + (taxBase - 300_000_000) * 0.40;
-  else                             tax = 174_060_000 + (taxBase - 500_000_000) * 0.42;
-
-  // 근로소득세액공제
-  let credit;
-  if (tax <= 1_300_000) credit = tax * 0.55;
-  else                  credit = 715_000 + (tax - 1_300_000) * 0.30;
-
-  // 공제 한도
-  if      (annual <= 33_000_000) credit = Math.min(credit, 740_000);
-  else if (annual <= 70_000_000) credit = Math.min(credit, Math.max(660_000, 740_000 - (annual - 33_000_000) * 0.008));
-  else                           credit = Math.min(credit, Math.max(500_000, 660_000 - (annual - 70_000_000) * 0.5 / 100_000));
-
-  const annualTax = Math.max(0, tax - credit);
-  return Math.round(annualTax / 12 / 10) * 10;
-}
-
-/**
- * 메인 세금 계산 함수
- * @param {number} annualWan - 연봉 (만원 단위)
- * @param {number} dependents - 부양가족 수
- * @returns {Object} 공제 상세 및 실수령액
- */
-function calcTax(annualWan, dependents) {
-  if (!annualWan || annualWan <= 0) return null;
-  const annual  = annualWan * 10_000;
-  const monthly = annual / 12;
-
-  // 4대보험 (근로자 부담)
-  const pension   = Math.min(monthly * 0.045, 553_500);          // 국민연금 상한 553,500
-  const health    = monthly * 0.03545;                            // 건강보험
-  const longCare  = health * 0.1295;                              // 장기요양
-  const employ    = monthly * 0.009;                              // 고용보험
-
-  // 소득세 + 지방소득세
-  const incomeTax = lookupIncomeTax(monthly, dependents);
-  const localTax  = Math.round(incomeTax * 0.1 / 10) * 10;
-
-  const totalDeduction = pension + health + longCare + employ + incomeTax + localTax;
-  const netMonthly     = monthly - totalDeduction;
-
-  return {
-    annualWan,
-    annual,
-    monthly:       Math.round(monthly),
-    pension:       Math.round(pension),
-    health:        Math.round(health),
-    longCare:      Math.round(longCare),
-    employ:        Math.round(employ),
-    incomeTax:     Math.round(incomeTax),
-    localTax:      Math.round(localTax),
-    totalDeduction:Math.round(totalDeduction),
-    netMonthly:    Math.round(netMonthly),
-  };
-}
-
-// ── DOM references ────────────────────────────────────────────
-
-const inputCurrent  = document.getElementById('sal-current');
-const inputOffered  = document.getElementById('sal-offered');
-const inputTarget   = document.getElementById('sal-target');
-const selectDep     = document.getElementById('dependents');
-const btnCard       = document.getElementById('btnCard');
-const btnShare      = document.getElementById('btnShare');
-const toast         = document.getElementById('toast');
-
-// ── State ────────────────────────────────────────────────────
-let results = { current: null, offered: null, target: null };
-
-// ── Format helpers ───────────────────────────────────────────
-const fmt = (n) => n.toLocaleString('ko-KR') + '원';
-const fmtDiff = (d) => {
-  if (d === 0) return '± 0원';
-  const sign = d > 0 ? '+' : '';
-  return `${sign}${d.toLocaleString('ko-KR')}원`;
-};
-
-// ── Render a single column ───────────────────────────────────
-function renderResult(containerId, data, baseNet) {
-  const el = document.getElementById(containerId);
-  if (!data) {
-    el.innerHTML = `<div class="result-skeleton">
-      <div class="sk-line sk-lg"></div>
-      <div class="sk-line sk-sm"></div>
-      <div class="sk-line sk-sm"></div>
-      <div class="sk-line sk-sm"></div>
-      <div class="sk-line sk-sm"></div>
-      <div class="sk-line sk-sm"></div>
-      <div class="sk-line sk-xl"></div>
-    </div>`;
+  if (!task) {
+    alert('📋 최소한 "요청 사항(Task)"은 입력해주세요!');
     return;
   }
 
-  const diff = (baseNet != null) ? (data.netMonthly - baseNet) : null;
-  let diffHtml = '';
-  if (diff !== null && baseNet !== null) {
-    const cls  = diff > 0 ? 'pos' : diff < 0 ? 'neg' : 'zero';
-    const arrow = diff > 0 ? '↑' : diff < 0 ? '↓' : '';
-    diffHtml = `<div style="text-align:center">
-      <span class="diff-badge ${cls}">${fmtDiff(diff)} ${arrow}</span>
-    </div>`;
+  // Build prompt
+  const lines = [];
+
+  if (role) {
+    lines.push(`## 역할\n당신은 ${role}입니다.`);
   }
 
+  if (context) {
+    lines.push(`## 배경/상황\n${context}`);
+  }
+
+  lines.push(`## 요청 사항\n${task}`);
+
+  if (format) {
+    lines.push(`## 출력 형식\n${format}`);
+  }
+
+  if (addExample) {
+    lines.push(`## 참고\n답변을 시작하기 전에, 내 요청을 제대로 이해했는지 한 줄로 확인해줘. 그 다음 답변을 제공해줘.`);
+  }
+
+  if (addConstraint) {
+    lines.push(`## 제약 조건\n- 불필요한 서론 없이 바로 본론부터 시작\n- 추측이 필요한 경우 명확히 표시\n- 확실하지 않은 정보는 포함하지 말 것`);
+  }
+
+  if (koreanOnly) {
+    lines.push(`## 언어\n반드시 한국어로 답변해줘.`);
+  }
+
+  generatedPrompt = lines.join('\n\n');
+
+  // Show output
+  const outputBox = document.getElementById('outputBox');
+  outputBox.textContent = generatedPrompt;
+
+  const outputSection = document.getElementById('outputSection');
+  outputSection.style.display = 'block';
+  outputSection.scrollIntoView({ behavior: 'smooth' });
+
+  // Score
+  showScore(role, context, task, format, addExample, addConstraint);
+
+  // Button feedback
+  const btn = document.getElementById('generateBtn');
+  btn.innerHTML = '<span>✅</span> 생성 완료!';
+  btn.style.background = 'linear-gradient(135deg, #2ecc71, #27ae60)';
+  setTimeout(() => {
+    btn.innerHTML = '<span class="btn-icon">⚡</span> 프롬프트 생성하기';
+    btn.style.background = '';
+  }, 2000);
+}
+
+function showScore(role, context, task, format, example, constraint) {
+  const scores = {
+    '역할 설정': role ? 100 : 0,
+    '배경 상황': context ? Math.min(100, context.length / 50 * 100) : 0,
+    '요청 구체성': Math.min(100, task.length / 80 * 100),
+    '형식 지정': format ? 100 : 30,
+  };
+
+  const overall = Math.round(Object.values(scores).reduce((a, b) => a + b, 0) / Object.keys(scores).length);
+
+  const el = document.getElementById('promptScore');
   el.innerHTML = `
-    <div class="result-row row-gross">
-      <span class="label">월 세전</span>
-      <span class="value">${fmt(data.monthly)}</span>
-    </div>
-    <hr class="result-divider" />
-    <div class="result-row">
-      <span class="label">국민연금</span>
-      <span class="value">${fmt(data.pension)}</span>
-    </div>
-    <div class="result-row">
-      <span class="label">건강보험</span>
-      <span class="value">${fmt(data.health)}</span>
-    </div>
-    <div class="result-row">
-      <span class="label">장기요양</span>
-      <span class="value">${fmt(data.longCare)}</span>
-    </div>
-    <div class="result-row">
-      <span class="label">고용보험</span>
-      <span class="value">${fmt(data.employ)}</span>
-    </div>
-    <div class="result-row">
-      <span class="label">소득세</span>
-      <span class="value">${fmt(data.incomeTax)}</span>
-    </div>
-    <div class="result-row">
-      <span class="label">지방소득세</span>
-      <span class="value">${fmt(data.localTax)}</span>
-    </div>
-    <hr class="result-divider" />
-    <div class="result-row">
-      <span class="label">총 공제</span>
-      <span class="value">${fmt(data.totalDeduction)}</span>
-    </div>
-    <div class="net-block">
-      <div class="net-label">월 실수령액</div>
-      <div class="net-value">${fmt(data.netMonthly)}</div>
-    </div>
-    ${diffHtml}
+    <strong>프롬프트 품질 평가:</strong>
+    ${Object.entries(scores).map(([name, val]) => `
+      <span class="score-item">
+        ${name}
+        <span class="score-bar"><span class="score-fill" style="width:${val}%"></span></span>
+      </span>
+    `).join('')}
+    <span style="margin-left:auto;font-weight:700;color:var(--accent)">종합 ${overall}점</span>
   `;
 }
 
-// ── Update all columns ───────────────────────────────────────
-function update() {
-  const dep = parseInt(selectDep.value, 10);
-  const cWan = parseFloat(inputCurrent.value) || 0;
-  const oWan = parseFloat(inputOffered.value) || 0;
-  const tWan = parseFloat(inputTarget.value)  || 0;
-
-  results.current = cWan > 0 ? calcTax(cWan, dep) : null;
-  results.offered = oWan > 0 ? calcTax(oWan, dep) : null;
-  results.target  = tWan > 0 ? calcTax(tWan, dep) : null;
-
-  const baseNet = results.current ? results.current.netMonthly : null;
-
-  renderResult('result-current', results.current, null);
-  renderResult('result-offered', results.offered, baseNet);
-  renderResult('result-target',  results.target,  baseNet);
-
-  const anyResult = results.current || results.offered || results.target;
-  btnCard.disabled  = !anyResult;
-  btnShare.disabled = !anyResult;
-
-  updateShareCard();
+// ===== COPY =====
+function copyPrompt() {
+  if (!generatedPrompt) return;
+  navigator.clipboard.writeText(generatedPrompt).then(() => {
+    const icon = document.getElementById('copyIcon');
+    icon.textContent = '✅';
+    setTimeout(() => { icon.textContent = '📋'; }, 2000);
+  });
 }
 
-// ── Share card data update ───────────────────────────────────
-function updateShareCard() {
-  const scCols = document.getElementById('scCols');
-  const labels = ['현재 연봉', '제안 연봉', '목표 연봉'];
-  const keys   = ['current', 'offered', 'target'];
-  const baseNet = results.current ? results.current.netMonthly : null;
+// ===== SHARE =====
+function shareCard() {
+  if (!generatedPrompt) return;
+  const preview = document.getElementById('shareCardPreview');
+  const task = document.getElementById('taskInput').value.trim();
 
-  scCols.innerHTML = keys.map((k, i) => {
-    const d = results[k];
-    if (!d) return `<div class="sc-col"><div class="sc-col-label">${labels[i]}</div><div class="sc-col-annual" style="color:#475569">미입력</div></div>`;
+  preview.textContent = `⚡ PromptCraftKR — AI 프롬프트 공유\n\n${generatedPrompt.slice(0, 300)}${generatedPrompt.length > 300 ? '...' : ''}\n\n📌 promptcraftkr.github.io`;
 
-    const diff    = (baseNet != null && k !== 'current') ? (d.netMonthly - baseNet) : null;
-    const diffCls = diff !== null ? (diff >= 0 ? 'pos' : 'neg') : '';
-    const diffStr = diff !== null
-      ? `<div class="sc-col-diff ${diffCls}">${diff >= 0 ? '+' : ''}${Math.round(diff / 10000)}만원 ${diff >= 0 ? '↑' : '↓'}</div>`
-      : '';
-
-    return `
-      <div class="sc-col">
-        <div class="sc-col-label">${labels[i]}</div>
-        <div class="sc-col-annual">${d.annualWan.toLocaleString()}만원</div>
-        <div class="sc-col-net-label" style="margin-top:auto">월 실수령액</div>
-        <div class="sc-col-net">${Math.round(d.netMonthly / 10000)}만원</div>
-        ${diffStr}
-      </div>`;
-  }).join('');
+  document.getElementById('shareModal').style.display = 'flex';
 }
 
-// ── URL sharing ──────────────────────────────────────────────
-function buildShareURL() {
-  const url = new URL(location.href);
-  url.search = '';
-  const c = parseFloat(inputCurrent.value);
-  const o = parseFloat(inputOffered.value);
-  const t = parseFloat(inputTarget.value);
-  const d = parseInt(selectDep.value, 10);
-  if (c > 0) url.searchParams.set('c', c);
-  if (o > 0) url.searchParams.set('o', o);
-  if (t > 0) url.searchParams.set('t', t);
-  if (d > 0) url.searchParams.set('d', d);
-  return url.toString();
+function closeModal() {
+  document.getElementById('shareModal').style.display = 'none';
 }
 
-function restoreFromURL() {
-  const p = new URLSearchParams(location.search);
-  if (p.get('c')) inputCurrent.value = p.get('c');
-  if (p.get('o')) inputOffered.value = p.get('o');
-  if (p.get('t')) inputTarget.value  = p.get('t');
-  if (p.get('d')) selectDep.value    = p.get('d');
-  if (p.get('c') || p.get('o') || p.get('t')) update();
+function downloadCard() {
+  const text = document.getElementById('shareCardPreview').textContent;
+  const blob = new Blob([text], { type: 'text/plain' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'my-prompt.txt';
+  a.click();
+  URL.revokeObjectURL(url);
 }
 
-// ── Toast ───────────────────────────────────────────────────
-let toastTimer;
-function showToast(msg) {
-  toast.textContent = msg;
-  toast.classList.add('show');
-  clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+// ===== RESET =====
+function resetAll() {
+  document.getElementById('roleInput').value = '';
+  document.getElementById('contextInput').value = '';
+  document.getElementById('taskInput').value = '';
+  document.getElementById('formatInput').value = '';
+  document.getElementById('outputSection').style.display = 'none';
+  document.querySelectorAll('.template-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.format-chip').forEach(c => c.classList.remove('selected'));
+  selectedFormat = '';
+  generatedPrompt = '';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
 }
-
-// ── Event listeners ──────────────────────────────────────────
-[inputCurrent, inputOffered, inputTarget, selectDep].forEach(el => {
-  el.addEventListener('input', update);
-});
-
-btnShare.addEventListener('click', () => {
-  const url = buildShareURL();
-  if (navigator.clipboard) {
-    navigator.clipboard.writeText(url)
-      .then(() => showToast('링크가 복사되었습니다! 🎉'))
-      .catch(() => fallbackCopy(url));
-  } else {
-    fallbackCopy(url);
-  }
-});
-
-function fallbackCopy(text) {
-  const ta = document.createElement('textarea');
-  ta.value = text;
-  ta.style.position = 'fixed';
-  ta.style.opacity  = '0';
-  document.body.appendChild(ta);
-  ta.select();
-  document.execCommand('copy');
-  document.body.removeChild(ta);
-  showToast('링크가 복사되었습니다! 🎉');
-}
-
-// ── Init ─────────────────────────────────────────────────────
-restoreFromURL();
